@@ -739,14 +739,14 @@ mod tests {
         let Some(exe) = exe else { return };
         let image = nms_core::FileImage::load(&exe).unwrap();
         let at = locate(&image).unwrap();
-        // Exe of 89,563,720 bytes, build 186923.
-        assert_eq!(at.filter, 0x156020D);
-        assert_eq!(at.join, 0x156021B);
-        assert_eq!(at.skip, 0x15602F3);
-        assert_eq!(at.global, 0x6F71768);
-        assert_eq!(at.select, 0x143BFC0);
-        assert_eq!(at.action, 0x156CB5F);
-        assert_eq!(at.set_primary, 0x1436E60);
+        // Exe of 89,581,640 bytes, build 187408.
+        assert_eq!(at.filter, 0x1563D0D);
+        assert_eq!(at.join, 0x1563D1B);
+        assert_eq!(at.skip, 0x1563DF3);
+        assert_eq!(at.global, 0x6F76958);
+        assert_eq!(at.select, 0x143F7B0);
+        assert_eq!(at.action, 0x157065F);
+        assert_eq!(at.set_primary, 0x143A650);
         let base = 0x1_4000_0000usize;
         let cave = base + 0x7000_0000;
         let body = filter_cave(cave, base + at.join, base + at.skip).unwrap();

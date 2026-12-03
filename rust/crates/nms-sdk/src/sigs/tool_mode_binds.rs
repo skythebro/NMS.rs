@@ -26,7 +26,7 @@ pub const LOOP_TAIL: [u8; 17] =
 /// Quick Menu action case `0x27` (Change Secondary Weapon row, also replayed by hotbar binds):
 /// `mov edx,[rsi+0x50]; lea rcx,[rax+0x25FC40]; call select; lea rcx,[rip+..]` at `0x1415667a5`. 1 hit.
 /// The weapon object moved from `+0x25FB40` to `+0x25FC40` in build 183791.
-pub const ACTION_SITE: &str = "8B 56 50 48 8D 88 40 FC 25 00 E8 ? ? ? ? 48 8D 0D";
+pub const ACTION_SITE: &str = "8B 56 50 48 8D 88 50 FC 25 00 E8 ? ? ? ? 48 8D 0D";
 /// Offset of the `E8` in `ACTION_SITE` (the call at `0x1415667af`).
 pub const ACTION_CALL_AT: usize = 10;
 

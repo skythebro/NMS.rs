@@ -12,12 +12,16 @@ use serde_json::{json, Value};
 use zip::write::SimpleFileOptions;
 use zip::ZipWriter;
 
-pub const MADE_FOR: &str = "186923";
+pub const MADE_FOR: &str = "187408";
 const COMBINED_NAME: &str = "z_Combined Mods";
 const MARKER: &[u8] = b"svn.hellogames.dev";
 
 pub fn exe_build_id_from_bytes(bytes: &[u8]) -> Option<String> {
     let index = bytes.windows(MARKER.len()).position(|w| w == MARKER)?;
+    // Since build 187408 the number follows the source URL: `%NAME%\0\0https://svn...\0187408\0`.
+    if let Some(after) = build_after_url(&bytes[index..]) {
+        return Some(after);
+    }
     let start = index.saturating_sub(32);
     let window = &bytes[start..index];
     let mut digits = Vec::new();
@@ -33,6 +37,17 @@ pub fn exe_build_id_from_bytes(bytes: &[u8]) -> Option<String> {
     }
     digits.reverse();
     String::from_utf8(digits).ok()
+}
+
+/// The six-digit number in the first NUL-terminated string after the URL that starts `tail`.
+fn build_after_url(tail: &[u8]) -> Option<String> {
+    let url_end = tail.iter().take(512).position(|&b| b == 0)?;
+    let rest = &tail[url_end..];
+    let start = rest.iter().take(16).position(|&b| b != 0)?;
+    let field = &rest[start..];
+    let len = field.iter().take(16).position(|&b| b == 0)?;
+    let digits = &field[..len];
+    (len == 6 && digits.iter().all(u8::is_ascii_digit)).then(|| String::from_utf8_lossy(digits).into_owned())
 }
 
 pub fn exe_build_id(path: &Path) -> Option<String> {
@@ -400,6 +415,11 @@ mod tests {
         let mut gap = b"123x456".to_vec();
         gap.extend_from_slice(marker);
         assert_eq!(exe_build_id_from_bytes(&gap).as_deref(), Some("456"));
+
+        let mut after = b"%NAME%\0\0https://".to_vec();
+        after.extend_from_slice(marker);
+        after.extend_from_slice(b"/svn/x/Code\0187408\0");
+        assert_eq!(exe_build_id_from_bytes(&after).as_deref(), Some("187408"));
 
         assert_eq!(exe_build_id_from_bytes(b"no marker here"), None);
     }

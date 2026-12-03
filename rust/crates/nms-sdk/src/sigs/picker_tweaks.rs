@@ -113,7 +113,7 @@ pub const PLATFORM_SET_LAST: [u8; 6] = [0x89, 0x83, 0x88, 0x03, 0x00, 0x00];
 /// `movss [rbx+0xC], xmm11; movss [rbx+0x10], xmm12` (frontend cursor in the page state).
 ///
 /// Build 183791 removed this check from the builder (`0x140205BCC` goes straight on to the cursor
-/// code; the text manager, now `App+0x8802C8`, is not read there any more). The pattern is kept as it
+/// code; the text manager, now `App+0x8802D8`, is not read there any more). The pattern is kept as it
 /// was and is expected to be missing: `cursor::locate` then fails and the cursor write-back stays off,
 /// which is what a build without the snap needs. Not re-pointed at anything.
 pub const FRONTEND_TEXT_SNAP: &str = "40 38 B1 64 A4 85 00 74 0D 83 B9 E0 9F 85 00 00 41 0F 95 C7";
